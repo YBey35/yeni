@@ -55,8 +55,8 @@ class Target {
      */
     public function updatePosition($timeStep) {
         // timeStep saat cinsinden
-        $this->position[0] += $this->velocity[0] * $timeStep;
-        $this->position[1] += $this->velocity[1] * $timeStep;
-        $this->position[2] += $this->velocity[2] * $timeStep;
+        for ($i = 0; $i < 3; $i++) {
+            $this->position[$i] += $this->velocity[$i] * $timeStep;
+        }
     }
 }

@@ -86,8 +86,8 @@ class AesaRadarSimulator {
         // Radar denklemi ile tespit kontrolü
         $maxDetectionRange = $this->radarParams->calculateMaxDetectionRange($target->getRcs());
         
-        // Gürültü faktörü ekle (gerçekçilik için)
-        $noiseMargin = 1.0 + (rand(-10, 10) / 100); // ±10% gürültü
+        // Gürültü faktörü ekle (gerçekçilik için) - mt_rand daha iyi rastgelelik sağlar
+        $noiseMargin = 1.0 + (mt_rand(-10, 10) / 100); // ±10% gürültü
         
         return $distance <= ($maxDetectionRange * $noiseMargin);
     }
@@ -96,11 +96,15 @@ class AesaRadarSimulator {
      * Signal-to-Noise Ratio (SNR) hesaplar
      */
     private function calculateSNR(Target $target, $distance) {
-        // Basitleştirilmiş SNR hesaplaması
-        $receivedPower = ($this->radarParams->getPower() * $this->radarParams->getGain() * $target->getRcs()) 
-                        / pow($distance, 4);
+        // SNR hesaplaması - gain dB'den lineer'e çevrilir
+        $gainLinear = pow(10, $this->radarParams->getGain() / 10);
+        $powerWatts = $this->radarParams->getPower() * 1000; // kW'den W'a
         
-        $noisePower = 0.001; // Varsayılan gürültü gücü
+        $receivedPower = ($powerWatts * $gainLinear * $target->getRcs()) 
+                        / pow($distance * 1000, 4); // km'den m'ye
+        
+        // Sistem gürültü gücü (tipik bir değer)
+        $noisePower = 1e-12; // -90 dBm yaklaşık
         
         return 10 * log10($receivedPower / $noisePower);
     }

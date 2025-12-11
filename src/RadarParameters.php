@@ -64,7 +64,11 @@ class RadarParameters {
     public function calculateMaxDetectionRange($targetRcs) {
         // Radar denklemi: R = [(Pt * G² * λ² * σ) / ((4π)³ * Pmin)]^(1/4)
         // Basitleştirilmiş hesaplama - gerçekçi sonuçlar için
-        $wavelength = 0.03 / $this->frequency; // metre (c/f yaklaşık)
+        
+        // Işık hızı sabiti kullanarak dalga boyu hesapla
+        $speedOfLight = 299792458; // m/s
+        $wavelength = $speedOfLight / ($this->frequency * 1e9); // metre
+        
         $gainLinear = pow(10, $this->gain / 10); // dB'den lineer'e
         
         // Minimum tespit gücü (gerçekçi bir değer)
